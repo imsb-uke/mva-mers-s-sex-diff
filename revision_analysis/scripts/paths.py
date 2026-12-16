@@ -10,7 +10,7 @@ PREP = os.path.join(RES, "prepared")                      # sample sets, counts,
 TAB = os.path.join(ANALYSIS, "tables")                    # result tables (summary statistics)
 PART = os.path.join(RES, "participant_level")             # per-participant values, used by the figures
 FIG = os.path.join(ANALYSIS, "figures")                   # figures
-WGCNA_ORIG = os.path.join(REPO, "original_analysis", "results", "wgcna")   # networks of the paper
+WGCNA_ORIG = os.path.join(REPO, "original_analysis", "results", "wgcna")   # WGCNA networks of original_analysis/
 
 for _d in (PREP, TAB, PART, FIG):
     os.makedirs(_d, exist_ok=True)

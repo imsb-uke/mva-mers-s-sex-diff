@@ -1,13 +1,13 @@
 # 04 Per-sex differential expression, D1 vs D0 of each vaccination
 #
-# For every arm (SI, LI), vaccination visit (SI: V1, V2, V4; LI: V1, V3, V4) and sex, DESeq2 is
+# For every arm (SI, LI), vaccination visit (SI: V1, V2 and V4, LI: V1, V3 and V4) and sex, DESeq2 is
 # fitted on the raw counts of the D0 and D1 samples of that visit (138-sample analysis set of
 # 01_sample_set.py), and the contrast Timepoint VxD1 vs VxD0 is extracted: Wald test,
 # Benjamini-Hochberg adjusted p values, DESeq2 defaults for independent filtering and Cook's
-# cutoff, no log2 fold change shrinkage, no pre-filtering of genes. Each table comes from its
-# own fit with its own size factors and dispersions.
+# cutoff, no log2 fold change shrinkage, no pre-filtering of genes. Each comparison is a
+# separate fit with separate size factors and dispersions.
 #
-# Design ~ Timepoint (no covariates; D0 and D1 samples are not paired by participant).
+# Design ~ Timepoint, without covariates. D0 and D1 samples are not paired by participant.
 #
 # Gene identifiers: the count matrix is read with read.csv defaults (check.names = TRUE), so the
 # gene_id column holds R syntactic names of the gene symbols ("-" written as ".", an "X" prefix

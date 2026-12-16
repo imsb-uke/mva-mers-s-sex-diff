@@ -1,9 +1,8 @@
 #!/usr/bin/env python
 """IRF7 and ISG15: expression per participant at D0 and D1, and the sex difference in the change.
 
-Expression: log2(TPM + 1) at D0 and D1 of each vaccination for every participant (the values shown
-as expression levels in the paper). Sex difference in the D1 vs D0 log2 fold change: from the
-DESeq2 model with the participant as blocking factor (04_gene_level_deseq2.R, basic model), with
+Expression: log2(TPM + 1) at D0 and D1 of each vaccination for every participant. Sex difference in the D1 vs D0 log2 fold change: from the
+DESeq2 model with the participant as blocking factor (04_gene_level_deseq2.R), with
 95% CI, Wald p value and Holm correction over the 12 comparisons (2 genes x 2 arms x 3 vaccinations).
 
 Inputs:  data/tpm.csv.gz, results/prepared/analysis_samples_vaccination.csv,
@@ -24,7 +23,7 @@ meta = pd.read_csv(os.path.join(PREP, "analysis_samples_vaccination.csv"), index
 tpm = pd.read_csv(os.path.join(DATA, "tpm.csv.gz"), index_col=0,
                   usecols=lambda c: c.startswith("Unnamed") or c in GENES).T[meta.index]
 gl = pd.read_csv(os.path.join(RES, "gene_level_deseq2", "gene_level_results.csv.gz"))
-gl = gl[gl.gene.isin(GENES) & (gl.model == "basic")]
+gl = gl[gl.gene.isin(GENES)]
 
 rows = []
 for g in GENES:

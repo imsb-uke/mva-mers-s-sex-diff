@@ -1,27 +1,25 @@
 """01 Sample sets.
 
-The sequenced high-dose (HD) cohort comprises 244 whole-blood samples from the short-interval
-(SI) arm, the long-interval (LI) arm and the placebo arm. The ``Comment`` column of
-``sample_metadata.csv`` marks the samples that are excluded:
+The high-dose (HD) cohort comprises 244 whole-blood samples of the short-interval (SI) arm, the
+long-interval (LI) arm and the placebo arm. The ``Comment`` column of ``sample_metadata.csv``
+marks the excluded samples:
 
 * ``Internal_placebo``: D0 and D1 of the visit at which a vaccinated participant received the
   placebo injection (SI V3, LI V2).
-* ``Incomplete``: participants 141, 158 and 165, whose sample series is incomplete.
+* ``Incomplete``: participants 141, 158 and 165 (incomplete sample series).
 * ``PD - No third vaccination``: placebo-arm participant 133 (protocol deviation).
 
-The script derives the first two labels from visit and participant, checks them against the
-metadata, and writes the membership of every sample in the sample sets used downstream:
+The labels are derived from visit and participant and compared with the metadata. Sample sets:
 
 * ``analysis`` (138 samples): SI and LI, D0 and D1 of the three vaccinations, participants
-  without exclusion (SI 12 participants x 6 = 72, LI 11 x 6 = 66). Used for the per-sex
+  without exclusion label (SI 12 participants x 6 = 72, LI 11 x 6 = 66). Used for the per-sex
   differential expression, the DEG clustering and the Figure 6 tables.
-* ``pca`` (174 samples): all samples without exclusion label, i.e. the analysis set plus the
-  placebo arm (without participant 133).
+* ``pca`` (174 samples): all samples without exclusion label (the analysis set and the placebo
+  arm without participant 133).
 * ``wgcna`` (160 samples): SI and LI participants with eight samples (D0 and D1 of all four
-  injections, the placebo-injection visit included), 10 participants per arm. Participants
-  106, 145 (SI) and 154 (LI) lack one sample and are not included. Participant 150 (SI) has two
-  libraries labelled V3D0 and none labelled V3D1; the selection counts samples per participant,
-  so participant 150 is included with both V3D0 libraries.
+  injections, including the placebo injection), 10 participants per arm. Participants 106,
+  145 (SI) and 154 (LI) have seven samples and are not included. Participant 150 (SI) has two
+  libraries labelled V3D0 and none labelled V3D1 and is included with both.
 
 Outputs: results/sample_sets/sample_sets.csv (one row per sample, one column per set) and
 results/sample_sets/sample_counts.csv (samples per set, arm, visit and sex).

@@ -11,9 +11,9 @@
 # Contrasts per vaccination:
 #   D0         female D0 - male D0
 #   response   (female D1 - female D0) - (male D1 - male D0)
-# The random intercept allows the D0 comparison between the sexes, which the DESeq2 model with a
-# fixed term per participant (04_gene_level_deseq2.R) cannot make. For the response both models use
-# the within-participant change. Genes: same filter as 04_gene_level_deseq2.R.
+# The D0 contrast is estimable with a random intercept and not with a fixed term per participant
+# (04_gene_level_deseq2.R). For the response, both models use the within-participant change.
+# Genes: same filter as 04_gene_level_deseq2.R.
 #
 # Inputs:  results/prepared/counts_raw_HD.csv.gz, analysis_samples_vaccination.csv
 # Outputs: results/gene_level_mixed/mixed_model_results.csv.gz, mixed_model_summary.csv,

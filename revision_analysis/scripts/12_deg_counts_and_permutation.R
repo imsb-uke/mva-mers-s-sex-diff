@@ -1,13 +1,13 @@
 # Per-sex DEG counts at equal group size, per-gene linear models of the response, and a
 # permutation null for the number of genes with a sex difference.
 #
-# Data: VST expression (results/prepared/vst_vaccination_samples.csv.gz); response = D1 - D0 per
+# Data: VST expression (results/prepared/vst_vaccination_samples.csv.gz). Response = D1 - D0 per
 # participant and vaccination. Genes: same filter as 04_gene_level_deseq2.R (at least 10 reads in
 # half of the female and half of the male samples of the arm).
 #
 # A  Genes changed D1 vs D0 within each sex: one-sample moderated t test (limma) of the response,
 #    BH-FDR < 0.05. All participants, and every subset of the larger sex reduced to the size of the
-#    smaller sex (SI: 4 of 8 females, 70 subsets; LI: 3 of 8 males, 56 subsets).
+#    smaller sex (SI: 4 of 8 females, 70 subsets. LI: 3 of 8 males, 56 subsets).
 # B  Per-gene sex difference in the response, ordinary least squares (the D0 covariate is the D0
 #    level of each gene):
 #      unadjusted     response ~ sex
@@ -15,8 +15,7 @@
 #      D0 + age       response ~ sex + D0 level of the gene + age
 # C  Permutation null. For each model in B: number of genes at p < 0.05, p < 0.01 and BH-FDR < 0.05,
 #    0.10, 0.20 and 0.30, observed and after every assignment of the sex labels within the arm (SI 495,
-#    LI 165). Permuting labels keeps the correlation between genes, so the null gives the number of
-#    genes expected without a sex difference.
+#    LI 165). The permutation preserves the correlation between genes.
 #    Direction: over the genes that change after vaccination in all participants together (one-sample
 #    t test, BH-FDR < 0.05, computed without sex), the mean female minus male difference in the
 #    response, signed by the direction of the response (positive = larger response in females).

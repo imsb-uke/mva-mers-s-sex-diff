@@ -6,29 +6,31 @@ vaccinated participant received four injections, three vaccinations and one plac
 vaccinated at visits V1, V2 and V4 (placebo at V3), LI at V1, V3 and V4 (placebo at V2). Blood was
 sampled before (D0) and one day after (D1) each injection.
 
-Samples are excluded as in the analysis of the paper (original_analysis/):
+Excluded samples (as in original_analysis/):
   placebo visit of the arm         SI V3, LI V2 (Comment "Internal_placebo")
   incomplete visit series          participants 141, 158 and 165 (Comment "Incomplete")
   protocol deviation               placebo participant 133
-  placebo arm                      not part of the vaccine-response analysis
-The three vaccinations are labelled T1, T2 and T3 in both arms (SI: V1, V2, V4; LI: V1, V3, V4).
+  placebo arm
+The three vaccinations are labelled T1, T2 and T3 in both arms (SI: V1, V2 and V4, LI: V1, V3 and
+V4).
 
 Analysis set: 23 participants (SI 8 female and 4 male, LI 3 female and 8 male), 6 samples each
 (D0 and D1 of T1 to T3), 138 samples.
 WGCNA set: the participants with all eight visits including the placebo visit (10 per arm,
-160 samples), the samples of the networks shown in the paper.
+160 samples), the samples of the WGCNA networks of original_analysis/.
 
-Cell-type fractions: CIBERSORTx (LM22) estimates from the RNA-seq data, rescaled to sum to 1 and
-collapsed to neutrophils, monocytes (monocytes, macrophages, dendritic cells), CD4 T cells,
+Cell-type fractions: deconvolution estimates of cell-type proportions from the RNA-seq data,
+rescaled to sum to 1 and collapsed to neutrophils, monocytes (monocytes, macrophages, dendritic cells), CD4 T cells,
 CD8 and gamma-delta T cells, NK cells, B cells and other (eosinophils, mast cells).
 
-Inputs (data/): sample_metadata.csv, counts_raw.csv.gz, gene_annotation.csv, cibersortx_fractions.csv
+Inputs (data/): sample_metadata.csv, counts_raw.csv.gz, gene_annotation.csv,
+                deconvolution_proportions.csv
 Outputs (results/prepared/):
   counts_raw_HD.csv.gz              genes x samples, integer counts, all 244 HD-cohort samples
   sample_metadata_HD.csv            one row per sample, with T1 to T3 labels and inclusion flags
   analysis_samples_vaccination.csv  the 138 samples of the analysis set
   wgcna_samples.csv                 the 160 samples of the WGCNA set
-  cell_fractions_cibersortx.csv     lineage fractions of the 138 analysis samples
+  cell_fractions.csv                lineage fractions of the 138 analysis samples
   gene_annotation.csv               Ensembl gene id, gene symbol and the unique symbol used as row name
 """
 import os
@@ -77,12 +79,12 @@ meta["in_WGCNA"] = meta.index.isin(w.index) & meta.Subject.isin(n_tp[n_tp == 8].
 wg_meta = [os.path.join(WGCNA_ORIG, f"metadata_{a}.csv") for a in ["SI", "LI"]]
 if all(os.path.exists(f) for f in wg_meta):
     wg = pd.concat([pd.read_csv(f, index_col=0) for f in wg_meta])
-    assert set(wg.index) == set(meta.index[meta.in_WGCNA]), "WGCNA sample set differs from the paper"
+    assert set(wg.index) == set(meta.index[meta.in_WGCNA]), "WGCNA sample set differs from original_analysis/"
 
-# the analysis set equals the HD samples of the CIBERSORTx table
-cbx = pd.read_csv(os.path.join(DATA, "cibersortx_fractions.csv"), index_col=0)
+# the analysis set equals the HD samples of the deconvolution table
+dec = pd.read_csv(os.path.join(DATA, "deconvolution_proportions.csv"), index_col=0)
 de = set(meta.index[meta.in_vaccination_DE])
-assert de == set(cbx.index[cbx.Dose == "HD"])
+assert de == set(dec.index[dec.Dose == "HD"])
 
 # ---------------------------------------------------------------- counts
 counts = pd.read_csv(os.path.join(DATA, "counts_raw.csv.gz"), index_col=0).T   # genes x samples
@@ -109,7 +111,7 @@ meta.loc[meta.in_WGCNA, cols].to_csv(os.path.join(PREP, "wgcna_samples.csv"))
 ct_cols = ["NK", "CD4 T Naive", "CD8 T cells", "DC", "CD4 T memory (activated)", "Eosinophil",
            "TfH", "Mac", "Mono", "Neutrophil", "B cells", "Mast", "gdT", "Tregs",
            "CD4 T memory (resting)"]
-fr = cbx.loc[sorted(de), ct_cols]
+fr = dec.loc[sorted(de), ct_cols]
 fr = fr.div(fr.sum(axis=1), axis=0)
 lin = pd.DataFrame({
     "Neutrophil": fr["Neutrophil"],
@@ -121,7 +123,7 @@ lin = pd.DataFrame({
     "Other": fr["Eosinophil"] + fr["Mast"],
 })
 lin.index.name = "sample"
-lin.to_csv(os.path.join(PREP, "cell_fractions_cibersortx.csv"))
+lin.to_csv(os.path.join(PREP, "cell_fractions.csv"))
 
 # ---------------------------------------------------------------- summary
 d = meta[meta.in_vaccination_DE]

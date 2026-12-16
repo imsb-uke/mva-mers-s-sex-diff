@@ -1,27 +1,28 @@
-# 09 Weighted gene co-expression network analysis (WGCNA), per arm
+# 08 Weighted gene co-expression network analysis (WGCNA), per arm
 #
-# Input per arm (08_wgcna_input.py): VST values of the 10,000 most variable genes for the
+# Input per arm (07_wgcna_input.py): VST values of the 10,000 most variable genes for the
 # 80 samples of the arm (10 participants x D0/D1 of four injections) and the visit_sex label.
 #
 # Steps, per arm separately:
 #   1. Sample clustering (hclust, average linkage on Euclidean distances) for outlier
-#      inspection (plot only; no sample is removed).
+#      inspection. Plot only, no sample is removed.
 #   2. Soft-thresholding power: pickSoftThreshold over powers 1-20 with default settings
-#      (unsigned network, scale-free fit R^2 cut-off 0.85); the estimated power
-#      (sft$powerEstimate) is used, 6 if none is found. Both arms give power 3.
+#      (unsigned network, scale-free fit R^2 cut-off 0.85). The estimated power
+#      (sft$powerEstimate) is used, or 6 if none is found. The power is 3 in both arms.
 #   3. Network and modules: blockwiseModules(power, TOMType = "unsigned", minModuleSize = 30,
 #      reassignThreshold = 0, mergeCutHeight = 0.25, numericLabels = TRUE,
-#      pamRespectsDendro = FALSE), other arguments at their defaults (maxBlockSize = 5000, so
-#      the 10,000 genes are split into blocks by projective k-means pre-clustering;
-#      randomSeed = 54321; deepSplit = 2; corType = "pearson"). Module labels are converted to
-#      colours with labels2colors; "grey" holds the unassigned genes. SI gives 20 modules and
-#      LI 24, grey included.
+#      pamRespectsDendro = FALSE), other arguments at their defaults (maxBlockSize = 5000,
+#      randomSeed = 54321, deepSplit = 2, corType = "pearson"). With maxBlockSize = 5000 the
+#      10,000 genes are split into blocks by projective k-means pre-clustering. Module labels
+#      are converted to colours with labels2colors, and "grey" contains the unassigned genes.
+#      SI has 20 modules and LI 24, including grey.
 #   4. Module-trait relationships: module eigengenes (moduleEigengenes) are correlated
 #      (Pearson) with the 0/1 indicator of each of the 16 visit_sex groups
-#      (model.matrix(~ timepoint - 1)); p values from corPvalueStudent with n = 80. The p values
-#      are not adjusted for multiple testing.
+#      (model.matrix(~ timepoint - 1)). P values are computed with corPvalueStudent (n = 80)
+#      and are not adjusted for multiple testing.
 #   5. Export: module-trait correlations and p values, module assignment of every gene, and the
-#      genes per module (JSON; converted to CSV and module codes M1... in 10_wgcna_modules.py).
+#      genes per module as JSON (converted to CSV and module codes M1... in
+#      09_wgcna_modules.py).
 #
 # Gene identifiers: the counts are read with read.csv defaults (check.names = TRUE), so in the
 # module tables gene symbols are R syntactic names ("-" written as ".").
@@ -35,7 +36,7 @@
 #                 <ARM>_module_dendrogram.pdf
 # The topological overlap matrices are written to a temporary folder and deleted.
 #
-# Run from original_analysis/:  Rscript 09_wgcna.R
+# Run from original_analysis/:  Rscript 08_wgcna.R
 
 suppressPackageStartupMessages({
   library(WGCNA)

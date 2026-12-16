@@ -2,8 +2,7 @@
 #
 # DESeq2::varianceStabilizingTransformation (blind = TRUE) on the raw (integer) Salmon gene
 # counts of all 244 samples of the high-dose cohort, placebo arm and excluded samples included,
-# all genes. Every later step that works on VST values (PCA, DEG clustering, WGCNA) takes the
-# samples it needs from this matrix.
+# all genes. PCA, DEG clustering and WGCNA use subsets of the samples of this matrix.
 #
 # Input : ../data/counts_raw.csv.gz  (samples x gene symbols)
 # Output: results/vst/vst_counts.csv.gz  (samples x genes)
@@ -27,7 +26,7 @@ rownames(counts) <- samples
 vsd <- varianceStabilizingTransformation(t(counts), blind = TRUE)
 
 out <- data.table(sample = samples, t(vsd))
-# fwrite of this data.table build cannot compress; write plain CSV and gzip it
+# write plain CSV, then gzip
 out_file <- file.path(out_dir, "vst_counts.csv")
 fwrite(out, out_file)
 unlink(paste0(out_file, ".gz"))

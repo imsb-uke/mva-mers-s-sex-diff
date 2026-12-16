@@ -1,28 +1,24 @@
 #!/usr/bin/env python
 """Partitioning of whole-blood expression variance into between- and within-participant sources.
 
-Every participant contributes the same set of six samples (D0 and D1 of three vaccinations), so the
-total variance of each gene splits exactly into
+Every participant has the same six samples (D0 and D1 of three vaccinations). The total variance of
+each gene is therefore the sum of
   between-participant variance (participant means): arm, sex, age (sequential sums of squares),
     remaining individual differences
   within-participant variance (participant-centred data): vaccination number (D0 level of each
     vaccination), arm x vaccination number, D1 vs D0, vaccination number x D1, arm x D1,
     arm x vaccination number x D1, sex x D1, sex x vaccination number x D1, residual
-Within-participant terms are estimated from participant-centred data, so stable differences
-between individuals cannot absorb the vaccination effect. Sex terms are entered last; the unique
-(drop-one) sum of squares of every term is reported as well.
+Within-participant terms are estimated from participant-centred data. Sex terms are entered last.
+The unique (drop-one) sum of squares of every term is also reported.
 
 Summaries per gene set (all expressed genes, and the 2,000 highly variable genes used for the PCA):
   aggregate share  = sum over genes of SS(term) / sum over genes of SS(total), the share of the total
                      variance of the expression matrix
   median per-gene share
 The same partitioning is applied to the first 10 principal components of the 2,000 genes
-(principal variance component analysis, PCs weighted by their variance). Sensitivity: the
-within-participant partitioning with participant-centred CIBERSORTx fractions entered before or
-after the vaccination terms.
+(principal variance component analysis, PCs weighted by their variance).
 
-Inputs:  results/prepared/analysis_samples_vaccination.csv, vst_vaccination_samples.csv.gz,
-         cell_fractions_cibersortx.csv
+Inputs:  results/prepared/analysis_samples_vaccination.csv, vst_vaccination_samples.csv.gz
 Outputs: results/variance_partitioning/ (variance_decomposition_summary.csv,
          pca_per_pc_decomposition.csv, hvg2000.csv, per-gene shares)
 """
@@ -37,7 +33,6 @@ OD = res_dir("variance_partitioning")
 
 meta = pd.read_csv(os.path.join(PREP, "analysis_samples_vaccination.csv"), index_col=0)
 vst = pd.read_csv(os.path.join(PREP, "vst_vaccination_samples.csv.gz"), index_col=0)[meta.index]
-cells = pd.read_csv(os.path.join(PREP, "cell_fractions_cibersortx.csv"), index_col=0).loc[meta.index]
 assert meta.groupby("Subject").size().eq(6).all(), "the decomposition requires 6 samples per participant"
 
 donor = meta.Subject.values
@@ -77,7 +72,7 @@ def proj_ss(Y, X):
 
 
 def sequential(Y, terms, centre):
-    """Sequential and unique SS for a list of (label, X); X is centred with `centre`."""
+    """Sequential and unique SS for a list of (label, X). X is centred with `centre`."""
     Xs = [(lab, centre(X)) for lab, X in terms]
     seq, prev, cols = {}, np.zeros(Y.shape[1]), np.zeros((Y.shape[0], 0))
     for lab, X in Xs:
@@ -91,19 +86,17 @@ def sequential(Y, terms, centre):
     return seq, uniq, full
 
 
-def decompose(Y, extra_within=None, extra_first=True):
-    """Y: samples x features (columns centred inside). Returns DataFrame features x components
-    (SS), sequential, plus unique SS for within/between terms."""
+def decompose(Y):
+    """Sequential SS (features x components) and unique SS of the within and between terms.
+
+    Y: samples x features. Columns are centred inside the function.
+    """
     Y = Y - Y.mean(axis=0)
     total = (Y ** 2).sum(axis=0)
     Yw = donor_center(Y)
     within_tot = (Yw ** 2).sum(axis=0)
     Yb = Y - Yw                                   # participant means, repeated per sample
-    terms = list(WITHIN_TERMS)
-    if extra_within is not None:
-        terms = ([("Cell-type fractions", extra_within)] + terms) if extra_first else \
-                (terms + [("Cell-type fractions", extra_within)])
-    wseq, wuniq, wfull = sequential(Yw, terms, donor_center)
+    wseq, wuniq, wfull = sequential(Yw, WITHIN_TERMS, donor_center)
     bseq, buniq, bfull = sequential(Yb, BETWEEN_TERMS, lambda X: X - X.mean(axis=0))
     out = {f"between: {k}": v for k, v in bseq.items()}
     out["between: individual (residual)"] = (Yb ** 2).sum(axis=0) - bfull
@@ -170,15 +163,6 @@ w = var_exp[:k] / var_exp[:k].sum()
 pv = (frac_pc.drop(columns="pct_variance_of_PC").mul(w, axis=0)).sum()
 summ.append(pd.DataFrame({"gene_set": f"PVCA (top {k} PCs of HVGs, {100*var_exp[:k].sum():.0f}% var)",
                           "component": pv.index, "aggregate_pct": 100 * pv.values}))
-
-# cell-type sensitivity (within-participant)
-cf = cells[["Neutrophil", "Monocyte", "T_CD4", "T_CD8_gd", "NK", "B"]].values
-for label, genes in [("all expressed genes", vst.index), ("2,000 HVGs (PCA genes)", hvg)]:
-    Y = vst.loc[genes].T.values
-    for first in (True, False):
-        seq, uniq = decompose(Y, cf, extra_first=first)
-        s, _ = summarise(seq, uniq, f"{label} + cell fractions ({'first' if first else 'last'})")
-        summ.append(s)
 
 S_ = pd.concat(summ, ignore_index=True)
 S_.to_csv(os.path.join(OD, "variance_decomposition_summary.csv"), index=False)

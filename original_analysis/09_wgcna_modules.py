@@ -1,6 +1,6 @@
-"""10 WGCNA module codes, module gene tables and module-trait heatmaps.
+"""09 WGCNA module codes, module gene tables and module-trait heatmaps.
 
-Per arm, from the outputs of 09_wgcna.R:
+Per arm, from the outputs of 08_wgcna.R:
 
 1. ``<ARM>_module_genes.csv``: one column per module colour (columns in order of first
    appearance along the gene list), genes listed below, shorter columns padded with empty cells.
@@ -8,13 +8,12 @@ Per arm, from the outputs of 09_wgcna.R:
    ("grey", the unassigned genes, receives a code like any other module: SI M7, LI M10). SI has
    20 modules (M1-M20) and LI 24 (M1-M24). The mapping, the genes per code and the module-trait
    tables with codes are written to ``codenames/``.
-3. Module-trait heatmap with all 16 visit_sex traits (Pearson r, colour scale -0.6 to 0.6,
-   star for p < 0.05, unadjusted).
-4. Module-trait heatmap with 12 traits as shown in the paper: the arm's placebo-injection visit
-   is dropped (SI V3, LI V2) and the remaining visits are renumbered so that V1, V2 and V3
-   denote the first, second and third vaccination in both arms (SI: V4 -> V3; LI: V3 -> V2,
-   V4 -> V3). Only the columns change; the correlations and p values are those of the network
-   fitted on all 80 samples of the arm, placebo-visit samples included.
+3. Module-trait heatmap with 12 traits (Figure 7A, Pearson r, colour scale -0.6 to 0.6, star
+   for unadjusted p < 0.05): the placebo-injection visit of the arm is
+   dropped (SI V3, LI V2) and the remaining visits are renumbered so that V1, V2 and V3
+   denote the first, second and third vaccination in both arms (SI: V4 to V3, LI: V3 to V2
+   and V4 to V3). The correlations and p values are those of the network fitted on all 80 samples
+   of the arm, including the placebo-visit samples.
 
 Outputs:
   results/wgcna/wgcna_results_<ARM>/<ARM>_module_genes.csv
@@ -24,8 +23,7 @@ Outputs:
   results/wgcna/wgcna_results_<ARM>/codenames/<ARM>_moduleTraitCor_codenames.csv
   results/wgcna/wgcna_results_<ARM>/codenames/<ARM>_moduleTraitPvalue_codenames.csv
   results/wgcna/wgcna_results_<ARM>/codenames/<ARM>_moduleTrait{Cor,Pvalue}_relabelled.csv
-  figures/wgcna/<ARM>_module_trait_heatmap_codenames.pdf        (16 traits)
-  figures/wgcna/<ARM>_module_trait_heatmap_relabelled.pdf|png   (12 traits)
+  figures/wgcna/<ARM>_module_trait_heatmap_relabelled.pdf|png
 """
 
 import json
@@ -49,14 +47,14 @@ KEEP_ORDER = ["V1D0", "V1D1", "V2D0", "V2D1", "V3D0", "V3D1"]
 
 
 def json_to_csv(module_data, path):
-    """Modules as columns, genes as rows, padded with empty strings (json_to_csv.py)."""
+    """Write modules as columns and genes as rows, padded with empty strings."""
     max_genes = max(len(g) for g in module_data.values())
     df = pd.DataFrame({m: g + [""] * (max_genes - len(g)) for m, g in module_data.items()})
     df.to_csv(path, index=False)
 
 
 def convert_trait_table(path_in, path_out, mapping):
-    """Module eigengene rows (ME<colour>) -> module code; drop 'timepoint' from columns."""
+    """Rename eigengene rows (ME<colour>) to module codes and drop 'timepoint' from columns."""
     df = pd.read_csv(path_in, index_col=0)
     df.index = [mapping[idx[2:]] for idx in df.index]
     df.columns = [c.replace("timepoint", "") for c in df.columns]
@@ -117,11 +115,6 @@ for arm in ["SI", "LI"]:
                                cdir / f"{arm}_moduleTraitPvalue_codenames.csv", mapping)
     print(f"{arm}: {len(mapping)} modules, sizes "
           f"{assign.module_code.value_counts().reindex(list(mapping.values())).to_dict()}")
-
-    heatmap(df_r, df_p,
-            f"{arm}\nCorrelation of WGCNA modules with traits\nStars indicate p-value < 0.05",
-            [figdir / f"{arm}_module_trait_heatmap_codenames.pdf"], (7, 7),
-            {"label": "Pearson's r"})
 
     order = sorted(df_r.index, key=lambda m: int(m[1:]))
     r12 = relabel_columns(df_r, arm).loc[order]

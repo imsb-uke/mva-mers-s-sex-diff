@@ -1,24 +1,24 @@
 #!/usr/bin/env python
-"""Sex difference in the response to vaccination at the participant level (signature scores).
+"""Sex difference in the response to vaccination at the participant level (scores).
 
 One response value per participant and vaccination: the change from D0 to D1 (VST, log2 scale)
 averaged over a gene set.
-  Vaccine-response signature: mean of the 200 most induced genes minus mean of the 200 most
+  Vaccine-response score: mean of the 200 most induced genes minus mean of the 200 most
     repressed genes of that arm and vaccination. Genes are ranked by the paired D1 vs D0 t
     statistic over all participants of the arm and vaccination, without using sex.
-  ISG signature: mean of 30 interferon-stimulated genes (fixed list below, includes IRF7 and ISG15).
+  ISG score: mean of 30 interferon-stimulated genes (list below, includes IRF7 and ISG15).
 Female minus male difference in the change per arm and vaccination, linear regression:
   Unadjusted                              change ~ sex
   Adjusted for age                        change ~ sex + age
   Adjusted for D0 level                   change ~ sex + D0 score
   Adjusted for age and cell proportions   change ~ sex + age + D1 - D0 change in the neutrophil
-                                          and monocyte proportions
+                                          and monocyte proportions (deconvolution)
 The unadjusted comparison is also tested by exact permutation of the sex labels (all assignments of
 the female labels within the arm: 495 in SI, 165 in LI).
 The score of every sample (D0 and D1) is written for the mixed model in 07_signature_mixed_model.R.
 
 Inputs:  results/prepared/analysis_samples_vaccination.csv, vst_vaccination_samples.csv.gz,
-         cell_fractions_cibersortx.csv
+         cell_fractions.csv
 Outputs: results/participant_level/participant_signature_scores.csv (one row per participant and
          vaccination),
          tables/signature_sex_difference.csv, results/signature_scores/sample_scores.csv
@@ -44,7 +44,7 @@ OD = res_dir("signature_scores")
 
 
 def ols_female(d, covars):
-    """Least squares fit of score on an intercept + covars; estimate, 95% CI and p for 'female'."""
+    """Least squares fit of score on intercept and covars. Returns estimate, 95% CI and p of 'female'."""
     X = np.column_stack([np.ones(len(d))] + [d[c].values.astype(float) for c in covars])
     y = d.score.values
     beta, *_ = np.linalg.lstsq(X, y, rcond=None)
@@ -56,7 +56,7 @@ def ols_female(d, covars):
 
 meta = pd.read_csv(os.path.join(PREP, "analysis_samples_vaccination.csv"), index_col=0)
 vst = pd.read_csv(os.path.join(PREP, "vst_vaccination_samples.csv.gz"), index_col=0)[meta.index]
-cells = pd.read_csv(os.path.join(PREP, "cell_fractions_cibersortx.csv"), index_col=0).loc[meta.index]
+cells = pd.read_csv(os.path.join(PREP, "cell_fractions.csv"), index_col=0).loc[meta.index]
 
 # ---------------------------------------------------------------- scores
 rows, long = [], []

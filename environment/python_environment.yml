@@ -1,6 +1,6 @@
 # Python environment for original_analysis/ and revision_analysis/.
 # Create with: mamba env create -f python_environment.yml
-# gseapy queries the Enrichr web service (original_analysis/ steps 06 and 07) and needs internet access.
+# gseapy queries the Enrichr web service (original_analysis/ step 06) and needs internet access.
 name: mva_mers_sex_py
 channels:
   - conda-forge

@@ -8,22 +8,22 @@ Per arm:
    SI: union of the DEGs of the V1 and V4 comparisons (2,426 genes). ``SI_INCLUDE_V2 = True``
    adds the DEGs of the V2 comparisons (5 further genes, 2,431).
    LI: union of the DEGs of the V1, V3 and V4 comparisons (1,857 genes).
-2. Expression: VST values (02_vst.R) of the arm's samples of the 138-sample analysis set
+2. Expression: VST values (02_vst.R) of the samples of the arm in the 138-sample analysis set
    (SI 72, LI 66), scaled per gene to zero mean and unit variance across these samples
-   (``scanpy.pp.scale``, max_value=10; all genes are scaled, then the DE genes are selected).
-3. Clustering: hierarchical clustering of the genes (rows; samples are not clustered) with
+   (``scanpy.pp.scale``, max_value=10). All genes are scaled, then the DE genes are selected.
+3. Clustering: hierarchical clustering of the genes (samples are not clustered) with
    ``scipy.cluster.hierarchy.linkage(method="ward", metric="euclidean")`` and
-   ``fcluster(..., 3, criterion="maxclust")``, i.e. three gene clusters. Genes are sorted
-   alphabetically before clustering, which fixes the cluster numbering.
-4. Heatmap: samples ordered by visit, females before males within each visit; colour scale
-   -4 to 4; participant IDs as column labels.
-5. Enrichment: each cluster's gene list is submitted to Enrichr through GSEApy
+   ``fcluster(..., 3, criterion="maxclust")``, which gives three gene clusters. Genes are
+   sorted alphabetically before clustering, which fixes the cluster numbering.
+4. Heatmap: samples ordered by visit, females before males within each visit. Colour scale
+   -4 to 4. Participant IDs as column labels.
+5. Enrichment: the gene list of each cluster is submitted to Enrichr through GSEApy
    (``gseapy.enrichr``, libraries GO_Biological_Process_2023, GO_Molecular_Function_2023 and
    GO_Cellular_Component_2023, organism human, Enrichr default background). Terms with
-   adjusted p <= 0.05 are kept; the first ten rows of this table (GSEApy returns the libraries
-   in the order above, each sorted by p value) are printed next to the cluster in the heatmap.
-   This needs GSEApy and internet access; with ``RUN_ENRICHR = False``, or if Enrichr cannot be
-   reached, the clustering and the heatmap are produced without terms.
+   adjusted p <= 0.05 are kept. The first ten rows of this table (libraries in the order
+   above, each sorted by p value) are printed next to the cluster in the heatmap. This step
+   needs internet access. With ``RUN_ENRICHR = False``, or if Enrichr cannot be reached, the
+   heatmap is produced without terms.
 
 Outputs (per arm):
   results/de_gene_clustering/<ARM>_gene_clusters.csv           gene, cluster

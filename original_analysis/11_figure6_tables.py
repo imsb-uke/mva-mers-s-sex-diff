@@ -1,17 +1,17 @@
-"""12 Tables behind Figure 6 (TPM per participant and per-participant fold changes).
+"""11 Tables for Figure 6 (TPM per participant and per-participant fold changes).
 
 The Figure 6 heatmap of log2 fold changes is drawn in GraphPad Prism from the per-sex DESeq2
-tables (04_deseq2_per_sex.R, exported by 05_deg_tables_and_counts.py); the gene panels are
+tables (04_deseq2_per_sex.R, exported by 05_deg_tables_and_counts.py). The gene panels are
 drawn from the tables written here.
 
 1. ``TPM_DEGs_<ARM>_with_metadata.csv``: TPM values of the DE genes of the arm (the gene set
-   clustered in 06_de_gene_clustering.py: SI 2,426 genes, LI 1,857 genes) for the arm's samples
-   of the 138-sample analysis set (SI 72, LI 66), followed by the sample metadata. Samples are
-   ordered by visit, females before males.
+   clustered in 06_de_gene_clustering.py: SI 2,426 genes, LI 1,857 genes) for the samples of
+   the arm in the 138-sample analysis set (SI 72, LI 66), followed by the sample metadata.
+   Samples are ordered by visit, females before males.
 2. ``<ARM>_log2fc_per_subject.xlsx``: for each participant and injection (sheets V1 to V4,
-   including the arm's placebo-injection visit) the per-participant fold change
+   including the placebo-injection visit of the arm) the per-participant fold change
    log2(TPM_D1 + 1) - log2(TPM_D0 + 1) and the two TPM values, for the 10,000 genes of the
-   WGCNA input (08_wgcna_input.py). Participants are all SI or LI participants without the
+   WGCNA input (07_wgcna_input.py). Participants are all SI or LI participants without the
    "Incomplete" label (SI 12, LI 11). Where the D0 or D1 sample of a visit is missing, the row
    is NA: SI participants 106 and 145 at V3, LI participant 154 at V2, and SI participant 150 at
    V3 (two libraries labelled V3D0, none labelled V3D1).

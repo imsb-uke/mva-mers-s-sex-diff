@@ -1,7 +1,7 @@
 """Shared paths, constants and helpers for the Python steps.
 
 All scripts are run from the ``original_analysis/`` folder, for example
-``python 03_pca.py``. Inputs are read from ``../data``; outputs go to
+``python 03_pca.py``. Inputs are read from ``../data``. Outputs are written to
 ``results/`` and ``figures/``.
 """
 
@@ -22,8 +22,8 @@ PADJ_CUTOFF = 0.05
 FC_CUTOFF = 1.5
 LOG2FC_CUTOFF = np.log2(FC_CUTOFF)
 
-# Vaccination visits per arm. Each participant received four injections; the
-# visit not listed here was the arm's placebo injection (SI V3, LI V2).
+# Vaccination visits per arm. Each participant received four injections. The
+# visit not listed here is the placebo injection of the arm (SI V3, LI V2).
 VACCINATION_VISITS = {"SI": ["V1", "V2", "V4"], "LI": ["V1", "V3", "V4"]}
 PLACEBO_VISIT = {"SI": "V3", "LI": "V2"}
 ARMS = ["SI", "LI"]
@@ -44,8 +44,7 @@ def setup(seed=SEED):
     import seaborn as sns
 
     sns.set(style="ticks", font_scale=1)
-    # The figures were drawn in Arial; fall back to a metric-compatible or
-    # generic sans-serif font when Arial is not installed.
+    # Arial, with a metric-compatible or generic sans-serif font as fallback.
     plt.rcParams["font.family"] = "sans-serif"
     plt.rcParams["font.sans-serif"] = ["Arial", "Liberation Sans", "DejaVu Sans"]
     plt.rcParams["svg.fonttype"] = "none"
@@ -82,7 +81,7 @@ def deg_dir():
 
 
 def deg_table_names(arm=None):
-    """File names of the 12 per-sex D1 vs D0 tables used in the paper."""
+    """File names of the 12 per-sex D1 vs D0 tables."""
     names = []
     for a in ARMS if arm is None else [arm]:
         for sex in ["Female", "Male"]:

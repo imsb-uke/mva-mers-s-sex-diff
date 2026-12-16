@@ -1,17 +1,16 @@
-"""08 WGCNA input matrices.
+"""07 WGCNA input matrices.
 
 1. Genes: the 10,000 most variable genes, selected with ``scanpy.pp.highly_variable_genes``
    (``n_top_genes=10000``, default ``flavor="seurat"``) on the VST values (02_vst.R) of all
    244 samples of the high-dose cohort. The same 10,000 genes are used for both arms.
-   The gene list of the networks in the paper is provided as ``../data/wgcna_genes_10000.txt``
-   and used when present; recomputing the selection with another DESeq2 version can exchange
-   a few genes with tied dispersions at the cut-off. The script reports how many recomputed
-   genes differ from the list.
-2. Samples: the ``wgcna`` set of 01_sample_set.py, i.e. SI and LI participants with eight
-   samples (D0 and D1 of all four injections, including the arm's placebo-injection visit);
-   80 samples (10 participants) per arm.
-3. Trait label: ``Timepoint`` is replaced by "<visit>_<sex>" (e.g. ``V2D1_Female``); 09_wgcna.R
-   correlates module eigengenes with the indicator of each of these 16 groups.
+   The gene list used for the paper is provided as ``../data/wgcna_genes_10000.txt`` and is
+   used when present. With another DESeq2 version, the selection can differ by a few genes
+   with tied dispersion at the cut-off. The number of differing genes is printed.
+2. Samples: the ``wgcna`` set of 01_sample_set.py (SI and LI participants with eight samples,
+   D0 and D1 of all four injections including the placebo injection), 80 samples
+   (10 participants) per arm.
+3. Trait label: ``Timepoint`` is replaced by "<visit>_<sex>" (e.g. ``V2D1_Female``). In
+   08_wgcna.R, module eigengenes are correlated with the indicator of each of these 16 groups.
 
 Outputs:
   results/wgcna/counts_SI.csv, counts_LI.csv      VST values, samples x 10,000 genes

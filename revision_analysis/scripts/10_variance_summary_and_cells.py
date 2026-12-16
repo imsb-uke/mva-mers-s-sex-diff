@@ -5,11 +5,11 @@ a  Share of expression variance per factor, for all expressed genes and for the 
    component of the 2,000 most variable genes, from 09_variance_partitioning.py, grouped into:
    D1 vs D0 (vaccination), individual differences, sex, age, arm, vaccination number and its
    interactions with arm and day, sex x response (sex x D1 and sex x vaccination x D1), unexplained.
-b  Change from D0 to D1 in estimated neutrophil, monocyte and lymphocyte proportions (CIBERSORTx,
+b  Change from D0 to D1 in estimated neutrophil, monocyte and lymphocyte proportions (deconvolution,
    percentage points) per participant and vaccination.
 
 Inputs:  results/variance_partitioning/, results/prepared/analysis_samples_vaccination.csv,
-         cell_fractions_cibersortx.csv
+         cell_fractions.csv
 Outputs: tables/variance_partitioning.csv, results/participant_level/cell_proportion_change.csv
 """
 import os
@@ -22,9 +22,9 @@ VD = os.path.join(RES, "variance_partitioning")
 meta = pd.read_csv(os.path.join(PREP, "analysis_samples_vaccination.csv"), index_col=0)
 summ = pd.read_csv(os.path.join(VD, "variance_decomposition_summary.csv"))
 pcs = pd.read_csv(os.path.join(VD, "pca_per_pc_decomposition.csv"), index_col=0)
-cells = pd.read_csv(os.path.join(PREP, "cell_fractions_cibersortx.csv"), index_col=0).loc[meta.index]
+cells = pd.read_csv(os.path.join(PREP, "cell_fractions.csv"), index_col=0).loc[meta.index]
 
-GROUPS = {  # plain category -> components of the decomposition
+GROUPS = {  # category -> components of the decomposition
     "D1 vs D0 (vaccination)": ["within: Day 1 vs day 0 (vaccination)"],
     "Individual": ["between: individual (residual)"],
     "Sex": ["between: Sex"],

@@ -1,6 +1,6 @@
 """Figure style: Arial, editable PDF text, no top and right spines, black text on white.
 
-Female and male are drawn in the colours used in the figures of the paper.
+SEX_COL contains the colours of females and males in the figures of the paper.
 """
 import os
 
@@ -39,8 +39,7 @@ def setup(base=7):
         "axes.linewidth": 0.6, "xtick.major.width": 0.6, "ytick.major.width": 0.6,
         "xtick.major.size": 2.5, "ytick.major.size": 2.5, "axes.titlepad": 4,
         "axes.unicode_minus": False,
-        # all text pure black and fully opaque (seaborn's themes set text to ".15" dark grey).
-        # Tick marks and spines keep the seaborn colour; only text is changed.
+        # black text (the seaborn theme sets text to dark grey)
         "text.color": "black", "axes.labelcolor": "black", "axes.titlecolor": "black",
         "xtick.labelcolor": "black", "ytick.labelcolor": "black", "legend.labelcolor": "black",
         "savefig.transparent": False, "figure.facecolor": "white", "savefig.facecolor": "white",

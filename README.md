@@ -1,11 +1,11 @@
 # Sex differences in immune responses to the MVA-MERS-S vaccine
 
-Code for the whole-blood transcriptome and antibody analyses of the paper.
+Analysis code for the whole-blood transcriptome and antibody analyses of the paper.
 
 | Folder | Content |
 |---|---|
-| `original_analysis/` | Transcriptome analyses as reported in the paper (PCA, per-sex differential expression, clustering, WGCNA) |
-| `revision_analysis/` | Direct comparisons of females and males (transcriptome and antibody titres) |
+| `original_analysis/` | PCA, differential expression per sex, clustering of differentially expressed genes, WGCNA |
+| `revision_analysis/` | Comparison of females and males: transcriptional response to vaccination, antibody titres, robustness of the WGCNA modules |
 | `environment/` | Conda environments (R and Python) |
 | `data/` | Input tables, not included (see `data/README.md`) |
 
@@ -20,6 +20,10 @@ cd original_analysis && bash run_all.sh && cd ..
 cd revision_analysis && THREADS=16 bash run_all.sh
 ```
 
-`revision_analysis/` uses the WGCNA networks of `original_analysis/`, so run that first. Each
+Run `original_analysis/` first, because `revision_analysis/` reads its WGCNA networks. Each
 script starts with a description of its inputs, methods and outputs. Outputs are written to
-`results/`, `figures/` and `logs/` of each analysis folder. License: MIT.
+`results/`, `figures/` and `logs/` of each analysis folder.
+
+## License
+
+MIT

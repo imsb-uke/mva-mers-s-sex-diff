@@ -1,24 +1,23 @@
-# 11 GO enrichment of the WGCNA modules
+# 10 GO enrichment of the WGCNA modules
 #
-# For every module (codes M1... from 10_wgcna_modules.py, grey included):
-#   * gene symbols are mapped to Entrez IDs with org.Hs.eg.db (mapIds, multiVals = "first";
-#     unmapped symbols are dropped). Symbols that contain "-" are stored as R names with "."
-#     (see 09_wgcna.R) and do not map;
-#   * clusterProfiler::enrichGO(ont = "BP", pAdjustMethod = "BH", pvalueCutoff = 0.05,
-#     qvalueCutoff = 0.2), universe = all annotated genes (default);
-#   * if terms remain, redundant terms are collapsed with simplify(cutoff = 0.7,
-#     by = "p.adjust"); if terms remain after that, the full enrichGO table (before
-#     simplification) is written and the top 10 simplified terms are shown in a dot plot
-#     (font size 12), one page per module. Modules without significant terms get a page
-#     stating this.
+# For every module (codes M1... from 09_wgcna_modules.py, grey included):
+#   1. Gene symbols are mapped to Entrez IDs with org.Hs.eg.db (mapIds, multiVals = "first").
+#      Unmapped symbols are dropped. Symbols that contain "-" are stored as R names with "."
+#      (see 08_wgcna.R) and are not mapped.
+#   2. clusterProfiler::enrichGO(ont = "BP", pAdjustMethod = "BH", pvalueCutoff = 0.05,
+#      qvalueCutoff = 0.2), universe = all annotated genes (default).
+#   3. Redundant terms are removed with simplify(cutoff = 0.7, by = "p.adjust"). If terms
+#      remain, the full enrichGO table (before simplification) is written and the top 10
+#      simplified terms are shown in a dot plot, one page per module. For a module without
+#      significant terms, the page contains a note.
 #
-# Requires clusterProfiler (version 4.2.0 was used for the paper) and org.Hs.eg.db.
+# The paper used clusterProfiler 4.2.0.
 #
 # Outputs:
 #   results/wgcna/wgcna_results_<ARM>/codenames/enrichment_tables/<ARM>_<M>_enrichment.csv
 #   figures/wgcna/<ARM>_module_enrichment_codenames.pdf
 #
-# Run from original_analysis/:  Rscript 11_wgcna_module_enrichment.R
+# Run from original_analysis/:  Rscript 10_wgcna_module_enrichment.R
 
 suppressPackageStartupMessages({
   library(clusterProfiler)

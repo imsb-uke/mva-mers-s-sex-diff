@@ -12,7 +12,7 @@ PREP <- file.path(RES, "prepared")                             # sample sets, co
 TAB <- file.path(ANALYSIS, "tables")                           # result tables (summary statistics)
 PART <- file.path(RES, "participant_level")                    # per-participant values, used by the figures
 FIG <- file.path(ANALYSIS, "figures")
-WGCNA_ORIG <- file.path(REPO, "original_analysis", "results", "wgcna")   # networks of the paper
+WGCNA_ORIG <- file.path(REPO, "original_analysis", "results", "wgcna")   # WGCNA networks of original_analysis/
 for (d in c(PREP, TAB, PART, FIG)) dir.create(d, recursive = TRUE, showWarnings = FALSE)
 
 res_dir <- function(name) {

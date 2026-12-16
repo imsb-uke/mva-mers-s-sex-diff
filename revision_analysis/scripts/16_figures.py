@@ -1,19 +1,18 @@
 #!/usr/bin/env python
-"""Figures of the revision analysis. Reads the tables and results of steps 03 to 16.
+"""Figures of the revision analysis, from the tables and results of the previous steps.
 
-fig1_antibody_titres               GMT of binding and neutralising antibodies by sex, arm and day
-fig2_antibody_sex_difference       male / female GMR at V3D28 (day 252) by model and arm, and at each
-                                   study day from the longitudinal mixed model
-fig3_signature_response            D1 vs D0 change of the vaccine-response and ISG signatures per
-                                   participant, and the female minus male difference by model
-fig4_gene_level_response           female vs male log2 fold change per gene, per-sex DEG counts at
-                                   full and equal group size, mean female minus male change over
-                                   responsive genes against the permutation null
-fig5_irf7_isg15                    IRF7 and ISG15 per participant at D0 and D1, sex difference in
-                                   the fold change
-fig6_wgcna_robustness              module-trait correlations with FDR, networks rebuilt without one
-                                   participant
-fig7_variance_and_cell_proportions variance partitioning, change in estimated cell proportions
+fig1_antibody_sex_difference   male / female GMR at V3D28 (day 252) by model and arm, and at each
+                               study day from the longitudinal mixed model
+fig2_signature_response        D1 vs D0 change of the vaccine-response and ISG scores per
+                               participant, and the female minus male difference by model
+fig3_gene_level_response       female vs male log2 fold change per gene, per-sex DEG counts at
+                               full and equal group size, mean female minus male change over
+                               responsive genes against the permutation null
+fig4_irf7_isg15                IRF7 and ISG15 per participant at D0 and D1, sex difference in
+                               the fold change
+fig5_wgcna_robustness          module-trait correlations with FDR, networks rebuilt without one
+                               participant
+fig6_variance_and_cell_proportions  variance partitioning, change in estimated cell proportions
 
 Output: figures/<name>.pdf and .png
 """
@@ -32,10 +31,8 @@ WGCNA = os.path.join(RES, "wgcna_robustness")
 ARMS4 = ["HD SI", "HD LI", "LD SI", "LD LI"]
 ASSAYS = ["Binding (ELISA S1)", "Neutralising (PRNT50)"]
 ASSAY_COL = {ASSAYS[0]: "black", ASSAYS[1]: fs.POINT}
-LLOQ = {ASSAYS[0]: 4.6, ASSAYS[1]: 16}
 DAYS = [0, 14, 28, 42, 56, 70, 84, 168, 224, 252]
 XP = {d: i for i, d in enumerate(DAYS)}
-VACC = {"SI": [0, 28, 224], "LI": [0, 56, 224]}
 GROUPS = [(a, v) for a in ["SI", "LI"] for v in ["T1", "T2", "T3"]]
 
 
@@ -52,39 +49,7 @@ def group_axis(ax, xpos, y=-0.21):
 
 fs.setup()
 
-# ------------------------------------------------------------------ 1 antibody titres over time
-gmt = pd.read_csv(os.path.join(TAB, "antibody_gmt.csv"))
-pop = pd.read_csv(os.path.join(TAB, "antibody_population.csv"))
-fig, axes = plt.subplots(2, 4, figsize=(7.2, 4.4), sharey="row", gridspec_kw={"hspace": 0.55, "wspace": 0.1})
-for r, assay in enumerate(ASSAYS):
-    ylim = (2, 2000) if r == 0 else (8, 2000)
-    for c, arm in enumerate(ARMS4):
-        ax = axes[r, c]
-        for j, sex in enumerate(fs.SEXES):
-            d = gmt[(gmt.assay == assay) & (gmt.arm == arm) & (gmt.Sex == sex)].sort_values("day")
-            x = np.array([XP[k] for k in d.day]) + (j - 0.5) * 0.18
-            ax.errorbar(x, d.GMT, yerr=[d.GMT - d.CI_low, d.CI_high - d.GMT], color=fs.SEX_COL[sex],
-                        lw=0.9, elinewidth=0.5, marker="o", ms=2.2, capsize=0)
-        ax.axhline(LLOQ[assay], color=fs.GREY, lw=0.5, ls=":")
-        for v in VACC[arm.split()[1]]:
-            ax.plot(XP[v], ylim[0] * 1.25, marker="^", color="black", ms=3.2, clip_on=False, zorder=5)
-        ax.set_yscale("log"); ax.set_ylim(*ylim); ax.minorticks_off()
-        ax.set_xticks(range(len(DAYS)))
-        ax.set_xticklabels([str(k) if k in (0, 56, 84, 252) else "" for k in DAYS], fontsize=5.5)
-        n = pop[pop.arm == arm].set_index("sex").mITT
-        ax.set_title(f"{arm}\n{n['Female']} female, {n['Male']} male", fontsize=6.5)
-        if c == 0:
-            ax.set_ylabel(f"{assay}\nGMT (IU/mL)")
-            ax.text(-0.45, 1.18, "ab"[r], transform=ax.transAxes, fontsize=8, fontweight="bold")
-        if r == 1:
-            ax.set_xlabel("Study day", labelpad=1)
-h = fs.sex_handles()
-h.append(plt.Line2D([], [], ls="", marker="^", color="black", ms=3.5, label="Vaccination"))
-h.append(plt.Line2D([], [], color=fs.GREY, lw=0.5, ls=":", label="Lower limit of the assay"))
-fig.legend(handles=h, loc="upper center", ncol=4, bbox_to_anchor=(0.5, 1.02))
-fs.save(fig, FIG, "fig1_antibody_titres")
-
-# ------------------------------------------------------------------ 2 antibody sex difference
+# ------------------------------------------------------------------ 1 antibody sex difference
 C = pd.read_csv(os.path.join(TAB, "antibody_sex_difference_by_day.csv"))
 D = pd.read_csv(os.path.join(TAB, "antibody_sex_difference_mixed_model.csv"))
 E = pd.read_csv(os.path.join(TAB, "antibody_model_tests.csv"))
@@ -127,9 +92,9 @@ ax.set_xticks(range(len(DAYS))); ax.set_xticklabels(DAYS, fontsize=5.5)
 ax.set_xlabel("Study day"); ax.set_ylabel("Male / female GMR (95% CI)")
 ax.set_title("b  Each study day, mixed model", loc="left")
 ax.legend(loc="lower right", fontsize=5.5)
-fs.save(fig, FIG, "fig2_antibody_sex_difference")
+fs.save(fig, FIG, "fig1_antibody_sex_difference")
 
-# ------------------------------------------------------------------ 3 signature response per participant
+# ------------------------------------------------------------------ 2 signature response per participant
 sc = pd.read_csv(os.path.join(PART, "participant_signature_scores.csv"))
 res = pd.read_csv(os.path.join(TAB, "signature_sex_difference.csv"))
 mix = pd.read_csv(os.path.join(TAB, "signature_sex_difference_mixed_model.csv"))
@@ -172,11 +137,10 @@ for row, score in enumerate(NAMES):
     ax.set_title(f"{'bd'[row]}  Female minus male", loc="left")
 fig.legend(handles=[plt.Line2D([], [], color=c, marker="o", ms=2.5, lw=0.8, label=l) for l, c in MCOL.items()],
            loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.06), fontsize=6)
-fs.save(fig, FIG, "fig3_signature_response")
+fs.save(fig, FIG, "fig2_signature_response")
 
-# ------------------------------------------------------------------ 4 gene-level response
+# ------------------------------------------------------------------ 3 gene-level response
 gl = pd.read_csv(os.path.join(RES, "gene_level_deseq2", "gene_level_results.csv.gz"))
-gl = gl[gl.model == "basic"]
 A = pd.read_csv(os.path.join(RES, "deg_counts_permutation", "deg_counts_equal_n_all_subsets.csv"))
 P = pd.read_csv(os.path.join(TAB, "sex_difference_permutation_null.csv"))
 fig = plt.figure(figsize=(7.2, 4.2))
@@ -242,9 +206,9 @@ h = [plt.Line2D([], [], color=c, marker="o", lw=0, ms=3, label=l) for l, c in PM
 h.append(plt.Line2D([], [], color="#BDBDBD", lw=3.5, label="Sex labels permuted, median to 95th percentile"))
 ax.legend(handles=h, loc="lower left", fontsize=5)
 lo, hi = ax.get_ylim(); ax.set_ylim(lo * 1.9, hi * 1.1)
-fs.save(fig, FIG, "fig4_gene_level_response")
+fs.save(fig, FIG, "fig3_gene_level_response")
 
-# ------------------------------------------------------------------ 5 IRF7 and ISG15 per participant
+# ------------------------------------------------------------------ 4 IRF7 and ISG15 per participant
 pp = pd.read_csv(os.path.join(PART, "irf7_isg15_per_participant.csv"))
 st = pd.read_csv(os.path.join(TAB, "irf7_isg15_fold_change.csv"))
 GENES, ARMS, VACS = ["IRF7", "ISG15"], ["SI", "LI"], ["T1", "T2", "T3"]
@@ -275,9 +239,9 @@ for r, g in enumerate(GENES):
             ax.spines["left"].set_position(("outward", 0))
 fig.legend(handles=[plt.Line2D([], [], color=c, lw=1, marker="o", ms=2.5, mec="black", mew=0.2, label=s)
                     for s, c in fs.SEX_COL.items()], loc="lower center", ncol=2, bbox_to_anchor=(0.5, -0.04))
-fs.save(fig, FIG, "fig5_irf7_isg15")
+fs.save(fig, FIG, "fig4_irf7_isg15")
 
-# ------------------------------------------------------------------ 6 WGCNA robustness
+# ------------------------------------------------------------------ 5 WGCNA robustness
 mt = pd.read_csv(os.path.join(WGCNA, "module_trait_with_FDR.csv"))
 num = lambda s: int(re.sub(r"\D", "", s))  # noqa: E731
 HIGHLIGHT = {"SI": "M19", "LI": "M23"}
@@ -295,7 +259,7 @@ for r, arm in enumerate(["SI", "LI"]):
         v, d_, sx = re.match(r"(V\d)(D\d)_(\w+)", x.original_trait).groups()
         ax.annotate(f"{x.module}, {TMAP[arm][v]} {d_} {sx.lower()}", (i + 1, lp[i]), xytext=(6, 0),
                     textcoords="offset points", fontsize=5.5, va="center")
-    # vaccine-response module of the paper (SI M19, LI M23): cells with p < 0.05 ringed and labelled with FDR
+    # SI M19 and LI M23: cells with p < 0.05 ringed and labelled with FDR
     mod = HIGHLIGHT[arm]
     cells = t[(t.module == mod) & (t.p < 0.05)]
     ax.scatter(cells.index + 1, lp[cells.index], s=16, facecolor="none", edgecolor="black", lw=0.6, zorder=4)
@@ -323,9 +287,9 @@ for r, arm in enumerate(["SI", "LI"]):
     ax.set_xticks(range(len(per))); ax.set_xticklabels(per.index, rotation=90, fontsize=5)
     ax.set_ylim(0, 1.02); ax.set_ylabel("Jaccard index with\nbest-matching module")
     ax.set_title(f"{'bd'[r]}  {arm}, networks rebuilt without one participant", loc="left")
-fs.save(fig, FIG, "fig6_wgcna_robustness")
+fs.save(fig, FIG, "fig5_wgcna_robustness")
 
-# ------------------------------------------------------------------ 7 variance partitioning and cell proportions
+# ------------------------------------------------------------------ 6 variance partitioning and cell proportions
 var = pd.read_csv(os.path.join(TAB, "variance_partitioning.csv"))
 cells = pd.read_csv(os.path.join(PART, "cell_proportion_change.csv"))
 CT = ["Neutrophils", "Monocytes", "Lymphocytes"]
@@ -352,4 +316,4 @@ ax.set_xticks(range(len(CT))); ax.set_xticklabels(CT)
 ax.set_ylabel("Change D1 vs D0\n(percentage points)")
 ax.legend(handles=fs.sex_handles(markeredgecolor="black", markeredgewidth=0.3), loc="upper right")
 ax.set_title("b  Estimated cell proportions", loc="left")
-fs.save(fig, FIG, "fig7_variance_and_cell_proportions")
+fs.save(fig, FIG, "fig6_variance_and_cell_proportions")
