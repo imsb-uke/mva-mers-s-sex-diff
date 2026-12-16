@@ -3,7 +3,7 @@
 # Run ../original_analysis first: step 13 reads its WGCNA networks.
 #   PYTHON   Python interpreter (default: python)
 #   RSCRIPT  Rscript (default: Rscript)
-#   THREADS  cores for DESeq2, dream and the WGCNA reconstructions (default 16)
+#   THREADS  cores for DESeq2, dream and the WGCNA reconstructions
 set -euo pipefail
 cd "$(dirname "$0")/scripts"
 PY=${PYTHON:-python}
